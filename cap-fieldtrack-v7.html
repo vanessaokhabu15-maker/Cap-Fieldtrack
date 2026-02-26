@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAP FieldTrack – Refined Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --orange:     #E8711A;
+    --orange-lt:  #F5863A;
+    --orange-bg:  #FFF4EC;
+    --orange-muted: rgba(232,113,26,0.12);
+    --bg:         #F7F6F4;
+    --surface:    #FFFFFF;
+    --surface2:   #F2F0EE;
+    --border:     #E4E2DF;
+    --text:       #1A1A1A;
+    --text2:      #5A5A5A;
+    --muted:      #9A9A9A;
+    --green:      #1D8C5E;
+    --green-bg:   rgba(29,140,94,0.1);
+    --amber:      #C07A10;
+    --amber-bg:   rgba(192,122,16,0.1);
+    --blue:       #2563EB;
+    --blue-bg:    rgba(37,99,235,0.1);
+    --red:        #DC3545;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 20px 80px;
+  }
+
+  h1, h2, h3, .label { font-family: 'Syne', sans-serif; }
+
+  /* ── Demo Banner ── */
+  .demo-banner {
+    width: 100%;
+    background: var(--orange);
+    color: #fff;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 8px 16px;
+    margin-bottom: 0;
+  }
+
+  /* ── Site Header ── */
+  .site-header {
+    text-align: center;
+    padding: 44px 20px 36px;
+  }
+  .site-header .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .site-header .wordmark .logo {
+    width: 40px; height: 40px;
+    background: var(--orange);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .site-header .wordmark h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .site-header .wordmark h1 span { color: var(--orange); }
+  .site-header p {
+    color: var(--text2);
+    font-size: 14px;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ── Journey Nav ── */
+  .journey-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .journey-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--text2);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.2px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .journey-btn:hover { border-color: var(--orange); color: var(--orange); }
+  .journey-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; box-shadow: 0 4px 14px rgba(232,113,26,0.3); }
+
+  /* ── Stage ── */
+  .stage {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 1200px;
+  }
+
+  .phone-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .step-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .step-label span { color: var(--orange); }
+
+  .phone {
+    width: 270px;
+    height: 540px;
+    background: var(--surface);
+    border-radius: 38px;
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.1), 0 4px 16px rgba(0,0,0,0.06);
+    flex-shrink: 0;
+  }
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 76px; height: 24px;
+    background: var(--text);
+    border-radius: 0 0 14px 14px;
+    z-index: 10;
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    animation: fadeIn 0.3s ease;
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── Status bar ── */
+  .sbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 30px 18px 4px;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* ── App Bar ── */
+  .app-bar {
+    padding: 30px 16px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .back-btn {
+    width: 30px; height: 30px;
+    background: var(--surface2);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    flex-shrink: 0;
+  }
+  .app-bar h3 { font-size: 15px; font-weight: 700; flex: 1; }
+  .spacer { flex: 1; }
+
+  /* ── Scroll body ── */
+  .scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .scroll-body::-webkit-scrollbar { width: 3px; }
+  .scroll-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ── Section label ── */
+  .sec-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 12px 16px 6px;
+    flex-shrink: 0;
+  }
+
+  /* ── BTN ── */
+  .btn {
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s;
+    letter-spacing: 0.2px;
+    text-align: center;
+  }
+  .btn-primary { background: var(--orange); color: #fff; box-shadow: 0 4px 14px rgba(232,113,26,0.28); }
+  .btn-primary:hover { background: var(--orange-lt); transform: translateY(-1px); }
+  .btn-outline { background: transparent; color: var(--orange); border: 1.5px solid var(--orange); }
+  .btn-ghost { background: var(--surface2); color: var(--text2); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--orange); color: var(--orange); }
+  .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 4px 14px rgba(37,99,235,0.25); }
+
+  /* ── FAB ── */
+  .fab {
+    position: absolute;
+    bottom: 18px; right: 18px;
+    width: 46px; height: 46px;
+    background: var(--orange);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(232,113,26,0.35);
+    border: none;
+    color: #fff;
+    transition: transform 0.2s;
+  }
+  .fab:hover { transform: scale(1.06); }
+
+  /* ── Field group ── */
+  .form-body { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 9.5px;
+    color: var(--text2);
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  .field-input {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.4;
+  }
+  .field-input.filled { border-color: var(--orange); background: var(--orange-bg); color: var(--text); }
+  .field-helper { font-size: 10px; color: var(--muted); line-height: 1.5; padding: 0 2px; }
+
+  /* ── Product chips ── */
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip.selected { background: var(--orange-bg); border-color: var(--orange); color: var(--orange); }
+
+  /* ── Geo badge ── */
+  .geo-badge {
+    background: rgba(29,140,94,0.08);
+    border: 1px solid rgba(29,140,94,0.25);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 16px;
+  }
+  .geo-dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; animation: pulse 1.5s infinite; flex-shrink:0; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+  .geo-badge span { font-size: 10px; color: var(--green); font-weight: 600; }
+
+  /* ── KPI row ── */
+  .kpi-row { display: flex; gap: 8px; padding: 0 16px 14px; }
+  .kpi-card {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: 14px;
+    padding: 12px 10px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .kpi-num { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--text); }
+  .kpi-num.green { color: var(--green); }
+  .kpi-num.orange { color: var(--orange); }
+  .kpi-num.blue { color: var(--blue); }
+  .kpi-lbl { font-size: 9.5px; color: var(--muted); margin-top: 2px; }
+
+  /* ── Visit list ── */
+  .visit-list { display: flex; flex-direction: column; gap: 8px; padding: 0 16px; }
+  .visit-item {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .visit-icon {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .visit-icon.orange { background: var(--orange-muted); }
+  .visit-icon.blue { background: var(--blue-bg); }
+  .visit-info { flex: 1; min-width: 0; }
+  .visit-info .vname { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .visit-info .vmeta { font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .pill {
+    font-size: 9px;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    padding: 3px 8px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .pill-pending { background: var(--amber-bg); color: var(--amber); }
+  .pill-done { background: var(--green-bg); color: var(--green); }
+  .pill-blue { background: var(--blue-bg); color: var(--blue); }
+
+  /* ── Camera Screen ── */
+  .camera-screen { background: #0a0a0a; }
+  .camera-view {
+    flex: 1;
+    background: linear-gradient(160deg, #1a2820 0%, #0d180d 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cam-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px;
+  }
+  .cam-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .live-badge {
+    background: var(--orange);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: flex; align-items: center; gap: 4px;
+    letter-spacing: 1px;
+  }
+  .live-dot { width: 5px; height: 5px; background: #fff; border-radius: 50%; animation: pulse 1s infinite; }
+  .cam-ts { font-size: 9px; color: rgba(255,255,255,0.65); text-align: right; line-height: 1.7; }
+  .cam-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
+  .geo-tag {
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(4px);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 8px;
+    color: rgba(255,255,255,0.8);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .shutter {
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: transform 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .shutter:hover { transform: scale(0.92); }
+  .shutter::after { content: ''; width: 42px; height: 42px; background: #f0f0f0; border-radius: 50%; display: block; }
+  .cam-guide {
+    position: absolute;
+    inset: 44px;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 4px;
+  }
+  .cam-guide::before, .cam-guide::after {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    border-color: var(--orange);
+    border-style: solid;
+  }
+  .cam-guide::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .cam-guide::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+  .cam-footer {
+    background: rgba(10,10,10,0.85);
+    padding: 8px 14px;
+    text-align: center;
+    font-size: 8.5px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.8px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* ── Submit / Consent screen ── */
+  .proof-row { display: flex; gap: 10px; padding: 0 16px; align-items: center; }
+  .proof-thumb {
+    width: 62px; height: 54px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1a3a1a, #0d2a0d);
+    border: 1.5px solid rgba(29,140,94,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .proof-thumb::after { content: '✓'; position: absolute; bottom: 3px; right: 5px; font-size: 10px; color: var(--green); font-weight: 900; }
+  .proof-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .proof-info .pname { font-size: 12px; font-weight: 600; }
+  .proof-info .pmeta { font-size: 10px; color: var(--muted); }
+
+  .consent-card {
+    margin: 0 16px;
+    background: var(--surface2);
+    border-radius: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .consent-title { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .consent-card p { font-size: 10px; color: var(--muted); line-height: 1.6; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; }
+  .toggle-row span { font-size: 11px; font-weight: 600; }
+  .toggle {
+    width: 36px; height: 20px;
+    background: var(--green);
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .toggle::after { content: ''; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; }
+
+  /* ── Confirmation ── */
+  .confirm-screen {
+    background: var(--surface);
+    justify-content: center;
+    align-items: center;
+    padding: 30px 22px;
+    gap: 0;
+  }
+  .confirm-icon {
+    width: 72px; height: 72px;
+    border-radius: 22px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    margin-bottom: 18px;
+  }
+  .confirm-icon.green-icon { background: var(--green-bg); border: 1.5px solid rgba(29,140,94,0.25); }
+  .confirm-icon.blue-icon { background: var(--blue-bg); border: 1.5px solid rgba(37,99,235,0.2); }
+  .confirm-screen h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; text-align: center; }
+  .confirm-screen p { font-size: 12px; color: var(--text2); text-align: center; line-height: 1.6; margin-bottom: 20px; }
+  .confirm-details {
+    width: 100%;
+    background: var(--surface2);
+    border-radius: 14px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 18px;
+  }
+  .detail-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .detail-row .dk { font-size: 10px; color: var(--muted); flex-shrink: 0; }
+  .detail-row .dv { font-size: 11px; font-weight: 600; text-align: right; line-height: 1.4; }
+  .dv.green { color: var(--green); }
+  .dv.orange { color: var(--orange); }
+  .dv.amber { color: var(--amber); }
+
+  /* ── Promoter / Partner screens ── */
+  .reward-banner {
+    margin: 0 16px 14px;
+    background: linear-gradient(135deg, #1A3A8F, #1E4FAD);
+    border-radius: 16px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .reward-banner::before {
+    content: '';
+    position: absolute;
+    top: -24px; right: -24px;
+    width: 90px; height: 90px;
+    background: radial-gradient(circle, rgba(255,255,255,0.12), transparent);
+    border-radius: 50%;
+  }
+  .reward-banner .rb-sub { font-size: 10px; color: rgba(255,255,255,0.65); margin-bottom: 4px; letter-spacing: 0.8px; text-transform: uppercase; }
+  .reward-banner .rb-amount { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: #fff; }
+  .reward-banner .rb-unit { font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 3px; }
+
+  .ref-stats { display: flex; gap: 8px; padding: 0 16px 12px; }
+  .ref-stat {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .ref-stat .rs-n { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
+  .ref-stat .rs-l { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+
+  .ref-list { display: flex; flex-direction: column; gap: 7px; padding: 0 16px; }
+  .ref-item {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .ref-avatar {
+    width: 32px; height: 32px;
+    border-radius: 9px;
+    background: var(--blue-bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .ref-item .ri { flex: 1; min-width: 0; }
+  .ri .rname { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ri .rmeta { font-size: 10px; color: var(--muted); }
+  .earn { font-size: 11px; font-weight: 700; font-family: 'Syne', sans-serif; color: var(--green); white-space: nowrap; }
+
+  /* ── Manager Dashboard ── */
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px 12px; }
+  .dash-card {
+    background: var(--surface2);
+    border-radius: 13px;
+    padding: 12px 10px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .dash-card .dn { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+  .dash-card .dl { font-size: 9px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+
+  /* Bar chart */
+  .chart-card {
+    margin: 0 16px 10px;
+    background: var(--surface2);
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+  }
+  .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .chart-title { font-size: 11px; font-weight: 700; }
+  .chart-sub { font-size: 9px; color: var(--muted); }
+  .bars { display: flex; gap: 5px; align-items: flex-end; height: 40px; }
+  .bar-col { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 1; }
+  .bar { width: 100%; border-radius: 3px 3px 0 0; }
+  .bar-day { font-size: 7px; color: var(--muted); font-family: 'Syne', sans-serif; }
+  .chart-legend { display: flex; gap: 10px; margin-top: 6px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+  .legend-label { font-size: 8px; color: var(--muted); }
+
+  /* Map */
+  .map-view {
+    margin: 0 16px 10px;
+    height: 120px;
+    background: #e8f0e8;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .map-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .map-pin {
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .map-pin::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    opacity: 0.3;
+    animation: mapPulse 2s infinite;
+  }
+  @keyframes mapPulse { 0%,100%{transform:scale(1);opacity:0.3;} 50%{transform:scale(2.2);opacity:0;} }
+  .map-pin.p-orange { background: var(--orange); top:40%;left:30%; } .map-pin.p-orange::after { background:var(--orange); }
+  .map-pin.p-blue { background: var(--blue); top:60%;left:55%; } .map-pin.p-blue::after { background:var(--blue); }
+  .map-pin.p-green { background: var(--green); top:30%;left:70%; } .map-pin.p-green::after { background:var(--green); }
+  .map-pin.p-amber { background: var(--amber); top:70%;left:20%; } .map-pin.p-amber::after { background:var(--amber); }
+  .map-label { position: absolute; bottom:8px; left:12px; font-size:9px; color:var(--text2); font-weight:500; }
+
+  /* Filter chips */
+  .filter-row { display: flex; gap: 6px; padding: 0 16px 10px; flex-wrap: wrap; }
+  .filter-chip {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .filter-chip.on { background: var(--orange-bg); border-color: var(--orange); color: var(--orange); }
+
+  /* Activity feed */
+  .activity-feed { display: flex; flex-direction: column; gap: 6px; padding: 0 16px; }
+  .feed-item {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid var(--border);
+  }
+  .feed-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .fi { flex: 1; min-width: 0; }
+  .fi .fn { font-size: 11px; font-weight: 600; }
+  .fi .fm { font-size: 9px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .feed-time { font-size: 9px; color: var(--muted); white-space: nowrap; }
+
+  /* Performers */
+  .performers { display: flex; flex-direction: column; gap: 6px; padding: 0 16px; }
+  .perf-row {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border);
+  }
+  .perf-rank { width: 20px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 9px; font-weight: 800; flex-shrink: 0; }
+  .perf-avatar { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 9px; font-weight: 800; flex-shrink: 0; }
+  .perf-info { flex: 1; min-width: 0; }
+  .perf-info .pn { font-size: 11px; font-weight: 600; }
+  .perf-bar-wrap { height: 3px; background: var(--border); border-radius: 2px; margin-top: 3px; }
+  .perf-bar { height: 3px; border-radius: 2px; }
+  .perf-pct { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+
+  /* Follow-ups */
+  .followups { display: flex; flex-direction: column; gap: 6px; padding: 0 16px 16px; }
+  .fu-item {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border);
+  }
+  .fu-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .fu-info { flex: 1; min-width: 0; }
+  .fu-info .fui-name { font-size: 10px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fu-info .fui-meta { font-size: 9px; color: var(--muted); }
+  .fu-due { font-size: 9px; font-weight: 700; font-family: 'Syne', sans-serif; white-space: nowrap; }
+
+  /* ── Connector ── */
+  .connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding-top: 60px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .connector svg { opacity: 0.35; }
+  .connector span { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; opacity: 0.4; font-family: 'Syne', sans-serif; }
+
+  /* ── Journeys ── */
+  .journey { display: none; }
+  .journey.active { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+
+  /* ── Landing page specific ── */
+  .landing {
+    background: var(--surface);
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0;
+  }
+  .landing-hero {
+    background: var(--orange);
+    padding: 36px 22px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .landing-logo {
+    width: 52px; height: 52px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 15px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+  .landing-hero h2 { font-size: 20px; font-weight: 800; color: #fff; }
+  .landing-hero p { font-size: 11px; color: rgba(255,255,255,0.75); line-height: 1.5; }
+  .role-section {
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .role-section h3 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text2);
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .role-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: left;
+    width: 100%;
+  }
+  .role-btn:hover { border-color: var(--orange); background: var(--orange-bg); }
+  .role-btn .role-icon { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .role-btn .role-text .rt { font-size: 13px; font-weight: 700; color: var(--text); font-family: 'Syne', sans-serif; }
+  .role-btn .role-text .rs { font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .role-btn .role-arrow { margin-left: auto; color: var(--muted); font-size: 16px; flex-shrink: 0; }
+  .role-divider { height: 1px; background: var(--border); margin: 2px 0; }
+
+  /* ── Login screens ── */
+  .login-screen {
+    background: var(--surface);
+    padding: 0;
+    justify-content: flex-start;
+    gap: 0;
+  }
+  .login-header {
+    padding: 34px 18px 20px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .login-header .lh-back { font-size: 13px; color: var(--orange); cursor: pointer; margin-bottom: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+  .login-header h2 { font-size: 18px; font-weight: 800; margin-bottom: 3px; }
+  .login-header p { font-size: 11px; color: var(--muted); }
+  .login-body { padding: 20px 18px; display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; }
+  .cap-rule {
+    background: var(--orange-bg);
+    border: 1px solid rgba(232,113,26,0.25);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 10px;
+    color: var(--orange);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .no-cap-rule {
+    background: var(--blue-bg);
+    border: 1px solid rgba(37,99,235,0.2);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 10px;
+    color: var(--blue);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 600px) {
+    .connector { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Demo Banner -->
+<div class="demo-banner">
+  Demo Prototype — Board Presentation (Illustrative Data Only)
+</div>
+
+<!-- Site Header -->
+<div class="site-header">
+  <div class="wordmark">
+    <div class="logo">CF</div>
+    <h1>CAP <span>FieldTrack</span></h1>
+  </div>
+  <p>Sales Visibility & Loyalty Platform — Click through each user journey below</p>
+</div>
+
+<!-- Journey Nav -->
+<div class="journey-nav">
+  <button class="journey-btn active" onclick="showJourney('rep', this)">🧑‍💼 Sales Rep</button>
+  <button class="journey-btn" onclick="showJourney('manager', this)">📊 KAM</button>
+  <button class="journey-btn" onclick="showJourney('promoter', this)">🤝 Third-Party Promoter</button>
+</div>
+
+<div class="stage">
+
+  <!-- ══════════════════════════════════
+       SALES REP JOURNEY
+  ══════════════════════════════════ -->
+  <div class="journey active" id="journey-rep">
+
+    <!-- S1: Rep Login -->
+    <div class="phone-wrap">
+      <div class="step-label"><span>01</span> — Login</div>
+      <div class="phone">
+        <div class="screen active login-screen" id="rep-login">
+          <div class="login-header">
+            <h2>Sales Rep Login</h2>
+            <p>Field Sales Executive portal</p>
+          </div>
+          <div class="login-body">
+            <div class="cap-rule">🏢 CAP employees only — use your official @cap.com email address</div>
+            <div class="field-group">
+              <div class="field-label">CAP Email Address</div>
+              <div class="field-input filled">james.okafor&#64;cap.com</div>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Password</div>
+              <div class="field-input filled">••••••••••</div>
+            </div>
+            <button class="btn btn-primary" style="margin-top:4px;" onclick="showScreenG('rep-home')">Sign In →</button>
+            <p style="font-size:10px;color:var(--muted);text-align:center;">Forgot password? Contact your line manager</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector">
+      <svg width="16" height="40" viewBox="0 0 16 40"><line x1="8" y1="0" x2="8" y2="40" stroke="#ccc" stroke-width="1.5" stroke-dasharray="3,3"/><polygon points="2,34 8,40 14,34" fill="#ccc"/></svg>
+    </div>
+
+        <!-- S2: Rep Home -->
+    <div class="phone-wrap">
+      <div class="step-label"><span>02</span> — Home</div>
+      <div class="phone">
+        <div class="screen active" id="rep-home" style="background:var(--bg);">
+          <div class="sbar">
+            <span>9:41</span><span>▲ ●●● ■</span>
+          </div>
+          <div class="app-bar" style="padding-top:6px;">
+            <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:var(--orange);letter-spacing:1px;">FIELDTRACK</div>
+            <div class="spacer"></div>
+            <div style="width:30px;height:30px;background:var(--orange);border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:#fff;">JO</div>
+          </div>
+          <div style="padding:0 16px 14px;">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:2px;">Tuesday, 21 Feb 2026</div>
+            <div style="font-size:18px;font-weight:700;font-family:'Syne',sans-serif;">Good morning, James 👋</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-card"><div class="kpi-num green">4</div><div class="kpi-lbl">Visits Today</div></div>
+            <div class="kpi-card"><div class="kpi-num orange">2</div><div class="kpi-lbl">Pending</div></div>
+            <div class="kpi-card"><div class="kpi-num blue">87%</div><div class="kpi-lbl">KPI Score</div></div>
+          </div>
+          <div class="sec-label">Today's Sites</div>
+          <div class="visit-list">
+            <div class="visit-item">
+              <div class="visit-icon orange">🏗️</div>
+              <div class="visit-info"><div class="vname">Lekki Phase 1 Site</div><div class="vmeta">Sandtex · 2.1 km away</div></div>
+              <div class="pill pill-pending">PENDING</div>
+            </div>
+            <div class="visit-item">
+              <div class="visit-icon blue">🏢</div>
+              <div class="visit-info"><div class="vname">Victoria Island Tower</div><div class="vmeta">Dulux · 0.8 km away</div></div>
+              <div class="pill pill-done">DONE</div>
+            </div>
+            <div class="visit-item">
+              <div class="visit-icon orange">🏠</div>
+              <div class="visit-info"><div class="vname">Ajah Housing Estate</div><div class="vmeta">Sandtex · 5.4 km away</div></div>
+              <div class="pill pill-pending">PENDING</div>
+            </div>
+          </div>
+          <button class="fab" onclick="showScreenG('log-visit')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector">
+      <svg width="16" height="40" viewBox="0 0 16 40"><line x1="8" y1="0" x2="8" y2="40" stroke="#ccc" stroke-width="1.5" stroke-dasharray="3,3"/><polygon points="2,34 8,40 14,34" fill="#ccc"/></svg>
+    </div>
+
+    <!-- S3: Log Visit -->
+    <div class="phone-wrap">
+      <div class="step-label"><span>03</span> — Log Visit</div>
+      <div class="phone">
+        <div class="screen active" id="log-visit" style="background:var(--bg);">
+          <div class="app-bar">
+            <button class="back-btn" onclick="showScreenG('rep-home')">←</button>
+            <h3>Log a Visit</h3>
+          </div>
+          <div class="scroll-body" style="padding-bottom:16px;">
+            <div class="form-body" style="padding-top:4px;">
+              <div class="field-group">
+                <div class="field-label">Site / Outlet Name</div>
+                <div class="field-input filled">Lekki Phase 1 Site</div>
+              </div>
+              <div class="field-group">
+                <div class="field-label">Product</div>
+                <div class="chips">
+                  <div class="chip selected">Sandtex</div>
+                  <div class="chip">Dulux</div>
+                  <div class="chip">Caplux</div>
+                  <div class="chip">Spruce</div>
+                </div>
+              </div>
+              <div class="field-group">
+                <div class="field-label">Outlet Contact Name <span style="color:var(--muted);font-weight:400;font-family:'DM Sans';">(optional)</span></div>
+                <div class="field-input" style="color:var(--muted);">Enter contact name if available</div>
+              </div>
+              <div class="field-group">
+                <div class="field-label">Contact Number <span style="color:var(--muted);font-weight:400;font-family:'DM Sans';">(optional)</span></div>
+                <div class="field-input" style="color:var(--muted);">Add only if contact consents</div>
+              </div>
+            </div>
+
+            <!-- Geo badge -->
+            <div style="padding:8px 0 4px;">
+              <div class="geo-badge">
+                <div class="geo-dot"></div>
+                <span>On-site confirmed · Photo timestamp locked ✓</span>
+              </div>
+            </div>
+
+            <div class="form-body" style="padding-top:4px;">
+              <!-- Photo capture trigger -->
+              <div class="field-group">
+                <div class="field-label">Visit Evidence</div>
+                <button class="btn btn-outline" style="font-size:12px;padding:10px;" onclick="showScreenG('camera-screen')">📷 Capture Live Photo</button>
+              </div>
+
+              <!-- Remark field -->
+              <div class="field-group">
+                <div class="field-label">Remark</div>
+                <div class="field-input filled" style="min-height:50px;line-height:1.5;">Samples left on-site, follow-up needed next week.</div>
+                <div class="field-helper">Describe the opportunity — size of the project, what was discussed, and why CAP should follow up.</div>
+              </div>
+
+              <button class="btn btn-primary" onclick="showScreenG('submit-screen')">Continue to Submit →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector">
+      <svg width="16" height="40" viewBox="0 0 16 40"><line x1="8" y1="0" x2="8" y2="40" stroke="#ccc" stroke-width="1.5" stroke-dasharray="3,3"/><polygon points="2,34 8,40 14,34" fill="#ccc"/></svg>
+    </div>
+
+    <!-- S4: Camera -->
+    <div class="phone-wrap">
+      <div class="step-label"><span>04</span> — Live Capture</div>
+      <div class="phone">
+        <div class="screen active camera-screen" id="camera-screen">
+          <div class="sbar" style="color:rgba(255,255,255,0.5);padding-top:30px;">
+            <span>9:43</span><span>▲ ●●● ■</span>
+          </div>
+          <div class="camera-view">
+            <div class="cam-guide"></div>
+            <div class="cam-overlay">
+              <div class="cam-top">
+                <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+                <div class="cam-ts">
+                  09:43:12 WAT<br>21 Feb 2026<br>Lekki Ph1
+                </div>
+              </div>
+              <div class="cam-bottom">
+                <div class="geo-tag">📍 6.4698° N, 3.5852° E</div>
+                <div class="shutter" onclick="showScreenG('submit-screen')"></div>
+                <div style="width:54px;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="cam-footer">LIVE CAPTURE ONLY · NO GALLERY UPLOADS PERMITTED</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector">
+      <svg width="16" height="40" viewBox="0 0 16 40"><line x1="8" y1="0" x2="8" y2="40" stroke="#ccc" stroke-width="1.5" stroke-dasharray="3,3"/><polygon points="2,34 8,40 14,34" fill="#ccc"/></svg>
+    </div>
+
+    <!-- S5: Submit & Consent -->
+    <div class="phone-wrap">
+      <div class="step-label"><span>05</span> — Submit</div>
+      <div class="phone">
+        <div class="screen active" id="submit-screen" style="background:var(--bg);">
+          <div class="app-bar">
+            <button class="back-btn" onclick="showScreenG('camera-screen')">←</button>
+            <h3>Submit Visit</h3>
+          </div>
+          <div class="scroll-body" style="gap:10px;padding-bottom:16px;">
+            <!-- Photo proof -->
+            <div class="sec-label" style="padding-bottom:4px;">Visit Evidence</div>
+            <div class="proof-row">
+              <div class="proof-thumb">🏗️</div>
+              <div class="proof-info">
+                <div class="pname">Lekki Phase 1 Site</div>
+                <div class="pmeta">Photo captured · 09:43 WAT</div>
+                <div class="pmeta" style="color:var(--green);font-weight:600;margin-top:2px;">✓ Location verified on-site</div>
+              </div>
+            </div>
+
+            <div class="sec-label" style="padding-bottom:4px;">Remark</div>
+            <div style="margin:0 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:11px;color:var(--text2);line-height:1.5;">
+              Samples left on-site, follow-up needed next week.
+            </div>
+
+            <!-- Contact Consent -->
+            <div class="sec-label" style="padding-bottom:4px;">Contact Consent</div>
+            <div class="consent-card">
+              <div class="consent-title">🔒 Share Contact with CAP?</div>
+              <p>This is optional. The outlet contact will only be stored if they agree to be contacted by CAP's sales team.</p>
+              <div class="toggle-row">
+                <span style="font-size:10px;color:var(--text2);line-height:1.4;">Contact consents to<br>be reached by CAP</span>
+                <div class="toggle"></div>
+              </div>
+            </div>
+
+            <div style="padding:0 16px;">
+              <button class="btn btn-primary" style="width:100%;" onclick="showScreenG('confirm-screen')">✓ Submit Visit Report</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector">
+      <svg width="16" height="40" viewBox="0 0 16 40"><line x1="8" y1="0" x2="8" y2="40" stroke="#ccc" stroke-width="1.5" stroke-dasharray="3,3"/><polygon points="2,34 8,40 14,34" fill="#ccc"/></svg>
+    </div>
+
+    <!-- S6: Confirmation -->
+    <div class="phone-wrap">
+      <div class="step-label"><span>06</span> — Confirmed</div>
+      <div class="phone">
+        <div class="screen active confirm-screen" id="confirm-screen">
+          <div class="confirm-icon green-icon">✅</div>
+          <h2>Visit Logged!</h2>
+          <p>Your activity has been recorded and sent to management in real time.</p>
+          <div class="confirm-details">
+            <div class="detail-row"><span class="dk">Site</span><span class="dv">Lekki Phase 1</span></div>
+            <div class="detail-row"><span class="dk">Product</span><span class="dv orange">Sandtex ✓</span></div>
+            <div class="detail-row"><span class="dk">Timestamp</span><span class="dv">09:43 WAT · 21 Feb</span></div>
+            <div class="detail-row"><span class="dk">Location</span><span class="dv green">On-site ✓</span></div>
+            <div class="detail-row"><span class="dk">Remark</span><span class="dv" style="font-size:9px;max-width:140px;line-height:1.4;">Samples left, follow-up next week</span></div>
+            <div class="detail-row"><span class="dk">Consent</span><span class="dv green">Obtained ✓</span></div>
+          </div>
+          <button class="btn btn-ghost" style="width:100%;" onclick="showScreenG('rep-home')">← Back to Home</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /journey-rep -->
+
+
+  <!-- ══════════════════════════════════
+       MANAGER DASHBOARD
+  ══════════════════════════════════ -->
+  <div class="journey" id="journey-manager">
+
+    <!-- M1: Manager Login -->
+    <div class="phone-wrap">
+      <div class="step-label"><span>01</span> — Login</div>
+      <div class="phone">
+        <div class="screen active login-screen" id="mgr-login">
+          <div class="login-header">
+            <h2>KAM Login</h2>
+            <p>Key Account Manager portal</p>
+          </div>
+          <div class="login-body">
+            <div class="cap-rule">🏢 CAP employees only — use your official @cap.com email address</div>
+            <div class="field-group">
+              <div class="field-label">CAP Email Address</div>
+              <div class="field-input filled">adaeze.obi&#64;cap.com</div>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Password</div>
+              <div class="field-input filled">••••••••••</div>
+            </div>
+            <button class="btn btn-primary" style="margin-top:4px;background:var(--green);" onclick="crossPhone('manager-dash')">Sign In →</button>
+            <p style="font-size:10px;color:var(--muted);text-align:center;">Forgot password? Use the self-service reset link</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector">
+      <svg width="16" height="40" viewBox="0 0 16 40"><line x1="8" y1="0" x2="8" y2="40" stroke="#ccc" stroke-width="1.5" stroke-dasharray="3,3"/><polygon points="2,34 8,40 14,34" fill="#ccc"/></svg>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="step-label"><span>02</span> — KAM Dashboard</div>
+      <div class="phone">
+        <div class="screen active" id="manager-dash" style="background:var(--bg);overflow-y:auto;">
+          <div class="sbar"><span>9:41</span><span>▲ ●●● ■</span></div>
+          <div class="app-bar" style="padding-top:6px;">
+            <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:var(--orange);letter-spacing:1px;">FIELDTRACK</div>
+            <div class="spacer"></div>
+            <div style="font-size:9px;color:var(--muted);font-family:'Syne',sans-serif;font-weight:700;">KEY ACCOUNT MANAGER</div>
+          </div>
+          <div style="padding:0 16px 12px;">
+            <div style="font-size:17px;font-weight:800;font-family:'Syne',sans-serif;">Today's Overview</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:2px;">Tue 21 Feb 2026 · All Products</div>
+          </div>
+
+          <!-- KPI cards -->
+          <div class="dash-grid">
+            <div class="dash-card"><div class="dn" style="color:var(--orange)">23</div><div class="dl">Active Visits</div></div>
+            <div class="dash-card"><div class="dn" style="color:var(--blue)">11</div><div class="dl">New Leads</div></div>
+            <div class="dash-card"><div class="dn" style="color:var(--green)">87%</div><div class="dl">KPI Met</div></div>
+            <div class="dash-card"><div class="dn" style="color:var(--amber)">6</div><div class="dl">Follow-ups Due</div></div>
+          </div>
+
+          <!-- Weekly chart -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Weekly Visit Activity</div>
+              <div class="chart-sub">vs last week</div>
+            </div>
+            <div class="bars">
+              <div class="bar-col"><div class="bar" style="height:28px;background:var(--orange);"></div><div class="bar-day">Mon</div></div>
+              <div class="bar-col"><div class="bar" style="height:36px;background:var(--orange);"></div><div class="bar-day">Tue</div></div>
+              <div class="bar-col"><div class="bar" style="height:22px;background:var(--border);"></div><div class="bar-day">Wed</div></div>
+              <div class="bar-col"><div class="bar" style="height:30px;background:var(--border);"></div><div class="bar-day">Thu</div></div>
+              <div class="bar-col"><div class="bar" style="height:18px;background:var(--border);"></div><div class="bar-day">Fri</div></div>
+              <div class="bar-col"><div class="bar" style="height:10px;background:var(--border);"></div><div class="bar-day">Sat</div></div>
+            </div>
+            <div class="chart-legend">
+              <div style="display:flex;align-items:center;gap:4px;"><div class="legend-dot" style="background:var(--orange);"></div><div class="legend-label">This week</div></div>
+              <div style="display:flex;align-items:center;gap:4px;"><div class="legend-dot" style="background:var(--border);"></div><div class="legend-label">Last week</div></div>
+            </div>
+          </div>
+
+          <!-- Live field map -->
+          <div class="sec-label">Field Map · Live</div>
+          <div class="map-view">
+            <div class="map-grid"></div>
+            <div class="map-pin p-orange"></div>
+            <div class="map-pin p-blue"></div>
+            <div class="map-pin p-green"></div>
+            <div class="map-pin p-amber"></div>
+            <div class="map-label">● Active reps · Lagos metro area</div>
+          </div>
+
+          <!-- Product filter -->
+          <div class="sec-label">Filter by Product</div>
+          <div class="filter-row">
+            <div class="filter-chip on">Sandtex</div>
+            <div class="filter-chip">Dulux</div>
+            <div class="filter-chip">Caplux</div>
+            <div class="filter-chip">Spruce</div>
+          </div>
+
+          <!-- Activity feed -->
+          <div class="sec-label">Recent Activity</div>
+          <div class="activity-feed">
+            <div class="feed-item">
+              <div class="feed-dot" style="background:var(--green);"></div>
+              <div class="fi">
+                <div class="fn">James O. · Lekki Ph1 · Sandtex</div>
+                <div class="fm">"Samples left on-site, follow-up needed" · 09:43</div>
+              </div>
+              <div class="feed-time">2m</div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-dot" style="background:var(--blue);"></div>
+              <div class="fi">
+                <div class="fn">Amara K. · Ilupeju Depot · Sandtex</div>
+                <div class="fm">"Retailer confirmed restock, 40 units ordered"</div>
+              </div>
+              <div class="feed-time">18m</div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-dot" style="background:var(--amber);"></div>
+              <div class="fi">
+                <div class="fn">New Referral · Lekki · Sandtex</div>
+                <div class="fm">Promoter: Tunde K. · "Large estate, 200 units"</div>
+              </div>
+              <div class="feed-time">34m</div>
+            </div>
+          </div>
+
+          <!-- Top performers -->
+          <div class="sec-label">Top Performers · This Week</div>
+          <div class="performers">
+            <div class="perf-row">
+              <div class="perf-rank" style="background:var(--amber-bg);color:var(--amber);">1</div>
+              <div class="perf-avatar" style="background:var(--orange-muted);color:var(--orange);">JO</div>
+              <div class="perf-info">
+                <div class="pn">James Okafor · 12 visits</div>
+                <div class="perf-bar-wrap"><div class="perf-bar" style="width:95%;background:var(--orange);"></div></div>
+              </div>
+              <div class="perf-pct" style="color:var(--green);">95%</div>
+            </div>
+            <div class="perf-row">
+              <div class="perf-rank" style="background:var(--surface2);color:var(--muted);">2</div>
+              <div class="perf-avatar" style="background:var(--blue-bg);color:var(--blue);">AK</div>
+              <div class="perf-info">
+                <div class="pn">Amara Kalu · 9 visits · Sandtex</div>
+                <div class="perf-bar-wrap"><div class="perf-bar" style="width:78%;background:var(--blue);"></div></div>
+              </div>
+              <div class="perf-pct" style="color:var(--blue);">78%</div>
+            </div>
+            <div class="perf-row">
+              <div class="perf-rank" style="background:var(--orange-muted);color:var(--orange);">3</div>
+              <div class="perf-avatar" style="background:var(--green-bg);color:var(--green);">SE</div>
+              <div class="perf-info">
+                <div class="pn">Sola Eze · 8 visits</div>
+                <div class="perf-bar-wrap"><div class="perf-bar" style="width:65%;background:var(--green);"></div></div>
+              </div>
+              <div class="perf-pct" style="color:var(--amber);">65%</div>
+            </div>
+          </div>
+
+          <!-- Pending follow-ups -->
+          <div class="sec-label">Pending Follow-ups</div>
+          <div class="followups">
+            <div class="fu-item">
+              <div class="fu-icon" style="background:var(--amber-bg);">⏰</div>
+              <div class="fu-info">
+                <div class="fui-name">Lekki Phase 1 Site</div>
+                <div class="fui-meta">Sandtex · James O. · Samples left</div>
+              </div>
+              <div class="fu-due" style="color:var(--orange);">Today</div>
+            </div>
+            <div class="fu-item">
+              <div class="fu-icon" style="background:var(--blue-bg);">📞</div>
+              <div class="fu-info">
+                <div class="fui-name">Chevron Estate Building</div>
+                <div class="fui-meta">Sandtex · Referral by Tunde K.</div>
+              </div>
+              <div class="fu-due" style="color:var(--amber);">Tomorrow</div>
+            </div>
+            <div class="fu-item">
+              <div class="fu-icon" style="background:var(--orange-muted);">🏗️</div>
+              <div class="fu-info">
+                <div class="fui-name">Surulere Flats Phase 2</div>
+                <div class="fui-meta">Caplux · Awaiting decision</div>
+              </div>
+              <div class="fu-due" style="color:var(--muted);">Feb 25</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /journey-manager -->
+
+
+  <!-- ══════════════════════════════════
+       PROMOTER JOURNEY
+  ══════════════════════════════════ -->
+  <div class="journey" id="journey-promoter">
+
+    <!-- P1: Promoter Login -->
+    <div class="phone-wrap">
+      <div class="step-label"><span>01</span> — Login</div>
+      <div class="phone">
+        <div class="screen active login-screen" id="promoter-login">
+          <div class="login-header">
+            <h2>Promoter Login</h2>
+            <p>Third-Party Partner portal</p>
+          </div>
+          <div class="login-body">
+            <div class="no-cap-rule">🤝 Open to painters, contractors & trade partners — register with your personal or business email.</div>
+            <div class="field-group">
+              <div class="field-label">Email Address</div>
+              <div class="field-input filled">tunde.k&#64;paintpro.ng</div>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Password</div>
+              <div class="field-input filled">••••••••••</div>
+            </div>
+            <button class="btn btn-blue" style="margin-top:4px;" onclick="showScreenG('promoter-home')">Sign In →</button>
+            <p style="font-size:10px;color:var(--muted);text-align:center;">New partner? Register via your CAP contact</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector">
+      <svg width="16" height="40" viewBox="0 0 16 40"><line x1="8" y1="0" x2="8" y2="40" stroke="#ccc" stroke-width="1.5" stroke-dasharray="3,3"/><polygon points="2,34 8,40 14,34" fill="#ccc"/></svg>
+    </div>
+
+    <!-- P2: Partner Home -->
+    <div class="phone-wrap">
+      <div class="step-label"><span>02</span> — Partner Home</div>
+      <div class="phone">
+        <div class="screen active" id="promoter-home" style="background:var(--bg);">
+          <div class="sbar"><span>9:41</span><span>▲ ●●● ■</span></div>
+          <div class="app-bar" style="padding-top:6px;">
+            <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:var(--blue);letter-spacing:1px;">FIELDTRACK</div>
+            <div class="spacer"></div>
+            <div style="width:30px;height:30px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:#fff;">TK</div>
+          </div>
+          <div class="reward-banner">
+            <div class="rb-sub">Total Rewards Earned</div>
+            <div class="rb-amount">₦12,500</div>
+            <div class="rb-unit">3 verified referrals this month</div>
+          </div>
+          <div class="ref-stats">
+            <div class="ref-stat"><div class="rs-n" style="color:var(--blue);">8</div><div class="rs-l">Total Sent</div></div>
+            <div class="ref-stat"><div class="rs-n" style="color:var(--green);">5</div><div class="rs-l">Converted</div></div>
+            <div class="ref-stat"><div class="rs-n" style="color:var(--amber);">3</div><div class="rs-l">Pending</div></div>
+          </div>
+          <div class="sec-label">Recent Referrals</div>
+          <div class="ref-list">
+            <div class="ref-item">
+              <div class="ref-avatar">🏢</div>
+              <div class="ri"><div class="rname">Maryland Mall Project</div><div class="rmeta">Sandtex · 18 Feb 2026</div></div>
+              <div class="earn">+₦5k</div>
+            </div>
+            <div class="ref-item">
+              <div class="ref-avatar">🏗️</div>
+              <div class="ri"><div class="rname">Surulere Flats Phase 2</div><div class="rmeta">Caplux · 14 Feb 2026</div></div>
+              <div class="pill pill-pending">PENDING</div>
+            </div>
+            <div class="ref-item">
+              <div class="ref-avatar">🏠</div>
+              <div class="ri"><div class="rname">Ikoyi Private Residence</div><div class="rmeta">Dulux · 10 Feb 2026</div></div>
+              <div class="earn">+₦7.5k</div>
+            </div>
+          </div>
+          <button class="fab" style="background:var(--blue);box-shadow:0 6px 20px rgba(37,99,235,0.3);" onclick="showScreenG('ref-form')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector">
+      <svg width="16" height="40" viewBox="0 0 16 40"><line x1="8" y1="0" x2="8" y2="40" stroke="#ccc" stroke-width="1.5" stroke-dasharray="3,3"/><polygon points="2,34 8,40 14,34" fill="#ccc"/></svg>
+    </div>
+
+    <!-- P2: Referral Form -->
+    <div class="phone-wrap">
+      <div class="step-label"><span>03</span> — Submit Referral</div>
+      <div class="phone">
+        <div class="screen active" id="ref-form" style="background:var(--bg);">
+          <div class="app-bar">
+            <button class="back-btn" onclick="showScreenG('promoter-home')">←</button>
+            <h3>New Referral</h3>
+          </div>
+          <div class="scroll-body" style="padding-bottom:16px;">
+            <div class="form-body" style="padding-top:4px;">
+              <div class="field-group">
+                <div class="field-label">Project / Site Name</div>
+                <div class="field-input filled">Chevron Estate Building</div>
+              </div>
+              <div class="field-group">
+                <div class="field-label">Location</div>
+                <div class="field-input filled">Lekki, Lagos</div>
+              </div>
+              <div class="field-group">
+                <div class="field-label">Product Interest</div>
+                <div class="chips">
+                  <div class="chip selected">Sandtex</div>
+                  <div class="chip">Dulux</div>
+                  <div class="chip">Caplux</div>
+                </div>
+              </div>
+              <div class="field-group">
+                <div class="field-label">Site Contact Name</div>
+                <div class="field-input filled">Mr. Adewale (Site Mgr)</div>
+              </div>
+              <div class="field-group">
+                <div class="field-label">Remarks <span style="color:var(--orange);">*</span></div>
+                <div class="field-input filled" style="min-height:48px;line-height:1.5;">Large estate, ~200 units. Site manager open to Sandtex demo.</div>
+                <div class="field-helper">Describe the opportunity — size of the project, what was discussed, and why CAP should follow up.</div>
+              </div>
+              <div class="field-group">
+                <div class="field-label">Contact Number <span style="color:var(--muted);font-weight:400;font-family:'DM Sans';">(optional)</span></div>
+                <div class="field-input" style="color:var(--muted);">Add if contact is willing to share</div>
+              </div>
+              <div class="consent-card">
+                <div class="toggle-row">
+                  <span style="font-size:10px;color:var(--text2);line-height:1.4;">Contact consents to<br>be reached by CAP</span>
+                  <div class="toggle"></div>
+                </div>
+              </div>
+              <button class="btn btn-blue" onclick="showScreenG('ref-confirm')">Submit Referral →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector">
+      <svg width="16" height="40" viewBox="0 0 16 40"><line x1="8" y1="0" x2="8" y2="40" stroke="#ccc" stroke-width="1.5" stroke-dasharray="3,3"/><polygon points="2,34 8,40 14,34" fill="#ccc"/></svg>
+    </div>
+
+    <!-- P3: Referral Confirmed -->
+    <div class="phone-wrap">
+      <div class="step-label"><span>04</span> — Confirmed</div>
+      <div class="phone">
+        <div class="screen active confirm-screen" id="ref-confirm">
+          <div class="confirm-icon blue-icon">🤝</div>
+          <h2>Referral Submitted!</h2>
+          <p>CAP's sales team will follow up with this lead. You'll be notified when it converts.</p>
+          <div class="confirm-details">
+            <div class="detail-row"><span class="dk">Project</span><span class="dv">Chevron Estate Bldg</span></div>
+            <div class="detail-row"><span class="dk">Product</span><span class="dv orange">Sandtex</span></div>
+            <div class="detail-row"><span class="dk">Status</span><span class="dv amber">Pending Review</span></div>
+            <div class="detail-row"><span class="dk">Potential Reward</span><span class="dv green">Up to ₦5,000</span></div>
+          </div>
+          <button class="btn btn-blue" style="width:100%;" onclick="showScreenG('promoter-home')">← Back to My Referrals</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /journey-promoter -->
+
+</div><!-- /stage -->
+
+<script>
+  function showJourney(id, btn) {
+    document.querySelectorAll('.journey').forEach(function(j) {
+      j.classList.remove('active');
+    });
+    document.getElementById('journey-' + id).classList.add('active');
+    document.querySelectorAll('.journey-btn').forEach(function(b) {
+      b.classList.remove('active');
+    });
+    if (btn) btn.classList.add('active');
+  }
+
+  function showScreenG(targetId) {
+    var target = document.getElementById(targetId);
+    if (!target) return;
+    var phone = target.closest('.phone');
+    phone.querySelectorAll('.screen').forEach(function(s) {
+      s.classList.remove('active');
+    });
+    target.classList.add('active');
+  }
+
+  function crossPhone(targetId) {
+    var target = document.getElementById(targetId);
+    if (!target) return;
+    var phone = target.closest('.phone');
+    phone.querySelectorAll('.screen').forEach(function(s) {
+      s.classList.remove('active');
+    });
+    target.classList.add('active');
+  }
+</script>
+</body>
+</html>
